@@ -1,0 +1,6 @@
+{
+  "name": "Adinathi Kirana Store",
+  "description": "Fast counter billing, digital Udhaar Khata, WhatsApp Parchi, and financial statements for Adinathi Kirana Store, Katisour (Dungarpur, Rajasthan).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

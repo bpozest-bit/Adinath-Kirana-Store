@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "PinAuth": {
+      "title": "PinAuth",
+      "description": "PIN hash verification record keyed by 10-digit mobile number for unified Mobile + 4-digit PIN login.",
+      "type": "object",
+      "properties": {
+        "mobile": { "type": "string", "description": "10-digit Indian mobile number." },
+        "pinHash": { "type": "string", "description": "SHA-256 hex digest of mobile + 4-digit PIN." },
+        "role": { "type": "string", "enum": ["admin", "customer"], "description": "Assigned role." },
+        "usingDefaultPin": { "type": "boolean", "description": "True if customer is still using default last-4-digit PIN." },
+        "createdByUid": { "type": "string", "description": "UID that created this auth record." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["mobile", "pinHash", "role", "usingDefaultPin", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "AdminCredential": {
+      "title": "AdminCredential",
+      "description": "Private shop owner authentication record storing hashed 4-digit PIN and mobile number.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID of the shop owner." },
+        "mobile": { "type": "string", "description": "10-digit owner mobile number." },
+        "pinHash": { "type": "string", "description": "SHA-256 hex digest of mobile + 4-digit PIN." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["uid", "mobile", "pinHash", "createdAt", "updatedAt"]
+    },
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Public store configuration for Adinathi Kirana Store, Katisour (Dungarpur).",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "description": "Display name of the store." },
+        "storeLocation": { "type": "string", "description": "Village and district location." },
+        "upiId": { "type": "string", "description": "Store UPI ID for WhatsApp reminders and payments." },
+        "ownerUid": { "type": "string", "description": "Admin UID who claimed store ownership." },
+        "ownerMobile": { "type": "string", "description": "10-digit owner mobile number." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["storeName", "storeLocation", "upiId", "ownerUid", "ownerMobile", "createdAt", "updatedAt"]
+    },
+    "UserLink": {
+      "title": "UserLink",
+      "description": "Binds an authenticated Firebase user UID to their verified 10-digit mobile number, PIN hash, and role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID." },
+        "mobile": { "type": "string", "description": "10-digit Indian mobile number." },
+        "pinHash": { "type": "string", "description": "Verified SHA-256 PIN hash matching pin_auth." },
+        "role": { "type": "string", "enum": ["admin", "customer"], "description": "Active portal role." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["uid", "mobile", "pinHash", "role", "displayName", "createdAt", "updatedAt"]
+    },
+    "CustomerKhata": {
+      "title": "CustomerKhata",
+      "description": "Customer Khata ledger profile keyed by 10-digit mobile number.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Customer full name." },
+        "mobile": { "type": "string", "description": "10-digit mobile number matching document ID." },
+        "address": { "type": "string", "description": "Optional village/mohalla address." },
+        "usingDefaultPin": { "type": "boolean", "description": "True if customer PIN is still last 4 digits of mobile." },
+        "totalPurchases": { "type": "number", "description": "Cumulative purchase total in INR." },
+        "totalJama": { "type": "number", "description": "Cumulative payments received in INR." },
+        "pendingBalance": { "type": "number", "description": "Net pending Udhaar balance in INR." },
+        "createdByUid": { "type": "string", "description": "Admin UID who created this customer." },
+        "lastActivityAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last bill or payment." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["name", "mobile", "usingDefaultPin", "totalPurchases", "totalJama", "pendingBalance", "createdByUid", "lastActivityAt", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Kirana store product master catalog entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Product name in English." },
+        "hindiLabel": { "type": "string", "description": "Familiar Hindi/Hinglish retail label." },
+        "category": { "type": "string", "description": "Product category (Atta, Dal, Oil, Sugar, Tea, Spices, FMCG)." },
+        "unit": { "type": "string", "description": "Selling unit (kg, L, pkt, pcs, 500g)." },
+        "price": { "type": "number", "description": "Unit selling price in INR." },
+        "stockQty": { "type": "number", "description": "Available quantity." },
+        "looseItem": { "type": "boolean", "description": "True if sold by loose weight/custom price." },
+        "createdByUid": { "type": "string", "description": "Admin UID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["name", "hindiLabel", "category", "unit", "price", "stockQty", "looseItem", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "Bill": {
+      "title": "Bill",
+      "description": "Counter billing transaction (Parchi) with itemized lines and balance snapshot.",
+      "type": "object",
+      "properties": {
+        "billNumber": { "type": "string", "description": "Human-readable bill number (e.g., AKS-1001)." },
+        "customerMobile": { "type": "string", "description": "10-digit customer mobile number." },
+        "customerName": { "type": "string", "description": "Customer name at billing time." },
+        "items": { "type": "array", "description": "Bounded list (1..50) of bill line items." },
+        "billTotal": { "type": "number", "description": "Total bill amount in INR." },
+        "paymentMode": { "type": "string", "enum": ["CASH", "UPI", "UDHAAR"], "description": "Settlement mode." },
+        "amountPaid": { "type": "number", "description": "Amount paid immediately at counter." },
+        "previousBalance": { "type": "number", "description": "Customer Udhaar balance before bill." },
+        "closingBalance": { "type": "number", "description": "Customer Udhaar balance after bill." },
+        "billDateMillis": { "type": "integer", "description": "Epoch milliseconds for statement filtering." },
+        "monthKey": { "type": "string", "description": "YYYY-MM key for monthly statement queries." },
+        "yearKey": { "type": "string", "description": "YYYY key for annual statement queries." },
+        "notes": { "type": "string", "description": "Optional counter remarks." },
+        "createdByUid": { "type": "string", "description": "Admin UID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["billNumber", "customerMobile", "customerName", "items", "billTotal", "paymentMode", "amountPaid", "previousBalance", "closingBalance", "billDateMillis", "monthKey", "yearKey", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Jama payment receipt reducing customer pending Udhaar balance.",
+      "type": "object",
+      "properties": {
+        "receiptNumber": { "type": "string", "description": "Receipt reference (e.g., JAMA-1001)." },
+        "customerMobile": { "type": "string", "description": "10-digit customer mobile number." },
+        "customerName": { "type": "string", "description": "Customer name." },
+        "amount": { "type": "number", "description": "Amount received (Jama) in INR." },
+        "paymentMode": { "type": "string", "enum": ["CASH", "UPI"], "description": "Payment mode." },
+        "previousBalance": { "type": "number", "description": "Balance before payment." },
+        "closingBalance": { "type": "number", "description": "Balance after payment." },
+        "paymentDateMillis": { "type": "integer", "description": "Epoch milliseconds for statement filtering." },
+        "monthKey": { "type": "string", "description": "YYYY-MM key for monthly statement queries." },
+        "yearKey": { "type": "string", "description": "YYYY key for annual statement queries." },
+        "notes": { "type": "string", "description": "Optional payment remark." },
+        "createdByUid": { "type": "string", "description": "Admin UID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["receiptNumber", "customerMobile", "customerName", "amount", "paymentMode", "previousBalance", "closingBalance", "paymentDateMillis", "monthKey", "yearKey", "createdByUid", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/pin_auth/{mobile}": {
+      "schema": { "$ref": "#/entities/PinAuth" },
+      "description": "PIN hash records keyed by 10-digit mobile for unified login."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminCredential" },
+      "description": "Private shop owner PIN credential records."
+    },
+    "/store_meta/{configId}": {
+      "schema": { "$ref": "#/entities/StoreConfig" },
+      "description": "Store header metadata and UPI configuration."
+    },
+    "/user_links/{uid}": {
+      "schema": { "$ref": "#/entities/UserLink" },
+      "description": "Authenticated user verified mobile, PIN hash, and role binding."
+    },
+    "/users/{customerId}": {
+      "schema": { "$ref": "#/entities/CustomerKhata" },
+      "description": "Customer Khata profiles keyed by 10-digit mobile number."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Kirana store product master catalog."
+    },
+    "/bills/{billId}": {
+      "schema": { "$ref": "#/entities/Bill" },
+      "description": "Itemized counter bills (Parchi)."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Customer Jama payment receipts."
+    }
+  }
+}
