@@ -12,8 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -67,18 +69,32 @@ class MainActivity : ComponentActivity() {
 fun AppNavigation(auth: FirebaseAuth = Firebase.auth) {
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
     val user = currentUser
+    var pendingMobileLogin by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     if (user == null) {
-        AuthScreen(onAuthSuccess = {})
+        AuthScreen(
+            onAuthSuccess = {},
+            onPendingMobilePinSubmit = { mobile, pin ->
+                pendingMobileLogin = mobile to pin
+            }
+        )
     } else {
         key(user.uid) {
-            AuthenticatedRoot(currentUserId = user.uid)
+            AuthenticatedRoot(
+                currentUserId = user.uid,
+                pendingLogin = pendingMobileLogin,
+                onConsumePendingLogin = { pendingMobileLogin = null }
+            )
         }
     }
 }
 
 @Composable
-private fun AuthenticatedRoot(currentUserId: String) {
+private fun AuthenticatedRoot(
+    currentUserId: String,
+    pendingLogin: Pair<String, String>?,
+    onConsumePendingLogin: () -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember { CredentialManager.create(context) }
@@ -101,6 +117,7 @@ private fun AuthenticatedRoot(currentUserId: String) {
     val actionError by sessionViewModel.actionError.collectAsStateWithLifecycle()
 
     val onSignOut: () -> Unit = {
+        onConsumePendingLogin()
         signOutUser(credentialManager = credentialManager, scope = scope)
     }
 
@@ -117,8 +134,14 @@ private fun AuthenticatedRoot(currentUserId: String) {
         }
         is UiState.Success -> {
             val snap = state.data
-            LaunchedEffect(snap.userLink) {
-                sessionViewModel.restoreLinkedSessionIfPresent(snap.userLink)
+            LaunchedEffect(snap.userLink, pendingLogin) {
+                val pending = pendingLogin
+                if (pending != null) {
+                    onConsumePendingLogin()
+                    sessionViewModel.loginWithMobileAndPin(pending.first, pending.second)
+                } else {
+                    sessionViewModel.restoreLinkedSessionIfPresent(snap.userLink)
+                }
             }
 
             when (activeRole) {

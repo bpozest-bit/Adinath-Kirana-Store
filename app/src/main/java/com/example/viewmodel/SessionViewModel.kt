@@ -72,9 +72,10 @@ class SessionViewModel(
     private var suppressAutoRestore = false
 
     fun loginWithMobileAndPin(mobileRaw: String, pin: String) {
+        suppressAutoRestore = true
+        _actionLoading.value = true
+        _actionError.value = null
         viewModelScope.launch {
-            _actionLoading.value = true
-            _actionError.value = null
             val res = repository.loginWithMobileAndPin(mobileRaw, pin)
             _actionLoading.value = false
             res.onSuccess { (role, normalizedMobile) ->
@@ -90,7 +91,7 @@ class SessionViewModel(
     }
 
     fun restoreLinkedSessionIfPresent(link: UserLink?) {
-        if (suppressAutoRestore) return
+        if (suppressAutoRestore || _actionLoading.value) return
         if (link != null && FormatUtils.isValidIndianMobile(link.mobile) && link.pinHash.length == 64) {
             if (_activeRole.value == PortalRole.NONE) {
                 val role = PortalRole.fromWire(link.role)

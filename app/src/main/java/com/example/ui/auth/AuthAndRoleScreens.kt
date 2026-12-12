@@ -29,6 +29,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Storefront
@@ -43,6 +45,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -61,7 +64,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -81,6 +83,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import com.example.R
 import com.example.data.KiranaRepository
 import com.example.model.StoreConfig
+import com.example.ui.theme.MonoAmountStyle
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -210,7 +213,10 @@ fun signOutUser(
 }
 
 @Composable
-fun AuthScreen(onAuthSuccess: () -> Unit) {
+fun AuthScreen(
+    onAuthSuccess: () -> Unit,
+    onPendingMobilePinSubmit: (mobile: String, pin: String) -> Unit = { _, _ -> }
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember { CredentialManager.create(context) }
@@ -227,183 +233,37 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
         )
     }
 
-    Scaffold { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(innerPadding)
-        ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 560.dp)
-                    .align(Alignment.Center)
-                    .verticalScroll(rememberScrollState())
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Card(
-                    shape = MaterialTheme.shapes.large,
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Box(modifier = Modifier.height(220.dp).fillMaxWidth()) {
-                        Image(
-                            painter = painterResource(id = R.drawable.img_storefront_real),
-                            contentDescription = "Adinathi Kirana Store Katisour storefront",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(
-                                            Color.Transparent,
-                                            Color.Black.copy(alpha = 0.78f)
-                                        )
-                                    )
-                                )
-                        )
-                        Column(
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(18.dp)
-                        ) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                shape = RoundedCornerShape(50)
-                            ) {
-                                Text(
-                                    text = "DIGITAL BAHI-KHATA & PARCHI",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = "Adinathi Kirana Store",
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = Color.White
-                            )
-                            Text(
-                                text = "Katisour, Dungarpur (Raj.)",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White.copy(alpha = 0.92f)
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                ElevatedCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.elevatedCardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    )
-                ) {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                modifier = Modifier.size(44.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Storefront,
-                                        contentDescription = "Store emblem",
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(
-                                    text = "Padharo Sa / Welcome",
-                                    style = MaterialTheme.typography.titleLarge
-                                )
-                                Text(
-                                    text = "Cloud Khata Sync & Offline Parchi",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        Text(
-                            text = "Connect securely once with Google, then log in using only your 10-digit Mobile Number & 4-digit PIN.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        if (errorMessage != null) {
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Surface(
-                                color = MaterialTheme.colorScheme.errorContainer,
-                                shape = MaterialTheme.shapes.small,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(
-                                    text = errorMessage!!,
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    modifier = Modifier.padding(12.dp)
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(18.dp))
-
-                        Button(
-                            onClick = {
-                                errorMessage = null
-                                isLoading = true
-                                onGoogleSignInClicked(
-                                    context = context,
-                                    credentialManager = credentialManager,
-                                    onAuthSuccess = {
-                                        isLoading = false
-                                        onAuthSuccess()
-                                    },
-                                    onAuthError = { msg ->
-                                        isLoading = false
-                                        errorMessage = msg
-                                    },
-                                    scope = scope,
-                                    onAuthCancelled = { isLoading = false }
-                                )
-                            },
-                            enabled = !isLoading,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(54.dp)
-                                .testTag("google_signin_button")
-                        ) {
-                            if (isLoading) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(22.dp),
-                                    color = MaterialTheme.colorScheme.onPrimary,
-                                    strokeWidth = 2.dp
-                                )
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Text("Connecting...")
-                            } else {
-                                Icon(Icons.Filled.VerifiedUser, contentDescription = null)
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Text("Continue with Google", style = MaterialTheme.typography.titleMedium)
-                            }
-                        }
-                    }
-                }
-            }
-        }
+    fun launchGoogleAuth() {
+        errorMessage = null
+        isLoading = true
+        onGoogleSignInClicked(
+            context = context,
+            credentialManager = credentialManager,
+            onAuthSuccess = {
+                isLoading = false
+                onAuthSuccess()
+            },
+            onAuthError = { msg ->
+                isLoading = false
+                errorMessage = msg
+            },
+            scope = scope,
+            onAuthCancelled = { isLoading = false }
+        )
     }
+
+    MobileLoginContent(
+        storeConfig = null,
+        isGoogleConnected = false,
+        isBusy = isLoading,
+        errorMessage = errorMessage,
+        onLogin = { mobile, pin ->
+            onPendingMobilePinSubmit(mobile, pin)
+            launchGoogleAuth()
+        },
+        onGoogleSignIn = { launchGoogleAuth() },
+        onSignOut = {}
+    )
 }
 
 @Composable
@@ -412,6 +272,27 @@ fun UnifiedPinLoginScreen(
     isBusy: Boolean,
     errorMessage: String?,
     onLogin: (mobile: String, pin: String) -> Unit,
+    onSignOut: () -> Unit
+) {
+    MobileLoginContent(
+        storeConfig = storeConfig,
+        isGoogleConnected = true,
+        isBusy = isBusy,
+        errorMessage = errorMessage,
+        onLogin = onLogin,
+        onGoogleSignIn = {},
+        onSignOut = onSignOut
+    )
+}
+
+@Composable
+private fun MobileLoginContent(
+    storeConfig: StoreConfig?,
+    isGoogleConnected: Boolean,
+    isBusy: Boolean,
+    errorMessage: String?,
+    onLogin: (mobile: String, pin: String) -> Unit,
+    onGoogleSignIn: () -> Unit,
     onSignOut: () -> Unit
 ) {
     var mobile by remember { mutableStateOf("") }
@@ -427,18 +308,22 @@ fun UnifiedPinLoginScreen(
         ) {
             Column(
                 modifier = Modifier
-                    .widthIn(max = 560.dp)
+                    .widthIn(max = 520.dp)
                     .align(Alignment.TopCenter)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 18.dp, vertical = 14.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                // Storefront Hero Header
+                // Storefront Photo Header
                 Card(
                     shape = MaterialTheme.shapes.large,
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Box(modifier = Modifier.height(140.dp).fillMaxWidth()) {
+                    Box(
+                        modifier = Modifier
+                            .height(148.dp)
+                            .fillMaxWidth()
+                    ) {
                         Image(
                             painter = painterResource(id = R.drawable.img_storefront_real),
                             contentDescription = "Adinathi Kirana Store Katisour photo",
@@ -451,25 +336,45 @@ fun UnifiedPinLoginScreen(
                                 .background(
                                     Brush.verticalGradient(
                                         colors = listOf(
-                                            Color.Black.copy(alpha = 0.25f),
-                                            Color.Black.copy(alpha = 0.80f)
+                                            Color.Black.copy(alpha = 0.20f),
+                                            Color.Black.copy(alpha = 0.82f)
                                         )
                                     )
                                 )
                         )
-                        IconButton(
-                            onClick = onSignOut,
+
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.94f),
+                            shape = RoundedCornerShape(50),
                             modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(6.dp)
-                                .testTag("sign_out_button")
+                                .align(Alignment.TopStart)
+                                .padding(12.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.Logout,
-                                contentDescription = "Sign out Google",
-                                tint = Color.White
+                            Text(
+                                text = "DIGITAL BAHI-KHATA",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                             )
                         }
+
+                        if (isGoogleConnected) {
+                            IconButton(
+                                onClick = onSignOut,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(6.dp)
+                                    .testTag("sign_out_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.Logout,
+                                    contentDescription = "Sign out Google",
+                                    tint = Color.White
+                                )
+                            }
+                        }
+
                         Column(
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
@@ -483,7 +388,7 @@ fun UnifiedPinLoginScreen(
                             Text(
                                 text = storeConfig?.storeLocation ?: "Katisour, Dungarpur (Raj.)",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.9f)
+                                color = Color.White.copy(alpha = 0.90f)
                             )
                         }
                     }
@@ -491,21 +396,75 @@ fun UnifiedPinLoginScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                // Login with Mobile + 4-Digit PIN Card
+                ElevatedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.elevatedCardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
+                ) {
                     Column(modifier = Modifier.padding(18.dp)) {
-                        Text(
-                            text = "Mobile + PIN Login",
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                        Text(
-                            text = "Shop Owner & Customers log in here using Mobile Number & 4-Digit PIN.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    modifier = Modifier.size(40.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Filled.PhoneAndroid,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    Text(
+                                        text = "Login with Mobile",
+                                        style = MaterialTheme.typography.titleLarge
+                                    )
+                                    Text(
+                                        text = "Owner & Customer Khata Portal",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            if (isGoogleConnected) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                    shape = RoundedCornerShape(50)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.CloudDone,
+                                            contentDescription = "Cloud Sync Active",
+                                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = "Synced",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                                        )
+                                    }
+                                }
+                            }
+                        }
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
-                        // Quick Demo Hint Chip for Admin testing
                         AssistChip(
                             onClick = {
                                 mobile = KiranaRepository.DEFAULT_TEST_ADMIN_MOBILE
@@ -520,7 +479,7 @@ fun UnifiedPinLoginScreen(
                             },
                             label = {
                                 Text(
-                                    "Test Admin: ${KiranaRepository.DEFAULT_TEST_ADMIN_MOBILE} · PIN ${KiranaRepository.DEFAULT_TEST_ADMIN_PIN}",
+                                    "Store Owner Demo: ${KiranaRepository.DEFAULT_TEST_ADMIN_MOBILE} · PIN ${KiranaRepository.DEFAULT_TEST_ADMIN_PIN}",
                                     style = MaterialTheme.typography.labelSmall
                                 )
                             },
@@ -533,7 +492,9 @@ fun UnifiedPinLoginScreen(
                             Surface(
                                 color = MaterialTheme.colorScheme.errorContainer,
                                 shape = MaterialTheme.shapes.small,
-                                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 10.dp)
                             ) {
                                 Text(
                                     text = errorMessage,
@@ -544,23 +505,32 @@ fun UnifiedPinLoginScreen(
                             }
                         }
 
-                        // Field 1: 10-Digit Mobile Number (+91)
+                        // 10-Digit Mobile Number (+91)
                         OutlinedTextField(
                             value = mobile,
                             onValueChange = { mobile = it.filter { ch -> ch.isDigit() }.take(10) },
-                            label = { Text("10-Digit Mobile Number (+91)") },
-                            prefix = { Text("+91 ") },
+                            label = { Text("10-Digit Mobile Number") },
+                            placeholder = { Text("Enter 10-digit mobile") },
+                            prefix = { Text("+91 ", fontWeight = FontWeight.SemiBold) },
                             leadingIcon = { Icon(Icons.Filled.PhoneAndroid, contentDescription = null) },
+                            trailingIcon = {
+                                if (mobile.isNotEmpty()) {
+                                    IconButton(onClick = { mobile = "" }) {
+                                        Icon(Icons.Filled.Close, contentDescription = "Clear mobile number")
+                                    }
+                                }
+                            },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
+                            textStyle = MonoAmountStyle,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("unified_mobile_input")
                         )
 
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
 
-                        // Field 2: 4-Digit Numeric PIN display + Show/Hide toggle
+                        // 4-Digit Numeric PIN Header
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -575,13 +545,13 @@ fun UnifiedPinLoginScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "4-Digit Numeric PIN",
+                                    text = "4-Digit PIN",
                                     style = MaterialTheme.typography.labelLarge
                                 )
                             }
                             IconButton(
                                 onClick = { showPinDigits = !showPinDigits },
-                                modifier = Modifier.size(40.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = if (showPinDigits) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
@@ -591,8 +561,7 @@ fun UnifiedPinLoginScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(6.dp))
-
+                        // 4-Digit PIN Boxes
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -616,7 +585,7 @@ fun UnifiedPinLoginScreen(
                                     ),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(54.dp)
+                                        .height(52.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(
@@ -625,8 +594,7 @@ fun UnifiedPinLoginScreen(
                                                 showPinDigits -> digit.toString()
                                                 else -> "•"
                                             },
-                                            style = MaterialTheme.typography.headlineSmall,
-                                            fontWeight = FontWeight.Bold,
+                                            style = MaterialTheme.typography.headlineSmall.merge(MonoAmountStyle),
                                             textAlign = TextAlign.Center
                                         )
                                     }
@@ -634,9 +602,9 @@ fun UnifiedPinLoginScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
 
-                        // Large Touch-Friendly 0–9 Numeric Keypad for 4-Digit PIN
+                        // Touch-Friendly 0–9 Numeric Keypad for 4-Digit PIN
                         val keypadRows = listOf(
                             listOf("1", "2", "3"),
                             listOf("4", "5", "6"),
@@ -656,7 +624,7 @@ fun UnifiedPinLoginScreen(
                                                     onClick = { pin = "" },
                                                     modifier = Modifier
                                                         .weight(1f)
-                                                        .height(52.dp)
+                                                        .height(48.dp)
                                                         .testTag("pin_key_clear")
                                                 ) {
                                                     Text("Clear", style = MaterialTheme.typography.labelLarge)
@@ -669,7 +637,7 @@ fun UnifiedPinLoginScreen(
                                                     },
                                                     modifier = Modifier
                                                         .weight(1f)
-                                                        .height(52.dp)
+                                                        .height(48.dp)
                                                         .testTag("pin_key_backspace")
                                                 ) {
                                                     Icon(
@@ -685,13 +653,12 @@ fun UnifiedPinLoginScreen(
                                                     },
                                                     modifier = Modifier
                                                         .weight(1f)
-                                                        .height(52.dp)
+                                                        .height(48.dp)
                                                         .testTag("pin_key_$key")
                                                 ) {
                                                     Text(
                                                         text = key,
-                                                        style = MaterialTheme.typography.titleLarge,
-                                                        fontWeight = FontWeight.SemiBold
+                                                        style = MaterialTheme.typography.titleLarge.merge(MonoAmountStyle)
                                                     )
                                                 }
                                             }
@@ -701,14 +668,14 @@ fun UnifiedPinLoginScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
 
                         Button(
                             onClick = { onLogin(mobile, pin) },
                             enabled = !isBusy && mobile.length == 10 && pin.length == 4,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(54.dp)
+                                .height(52.dp)
                                 .testTag("unified_login_button")
                         ) {
                             if (isBusy) {
@@ -717,8 +684,43 @@ fun UnifiedPinLoginScreen(
                                     color = MaterialTheme.colorScheme.onPrimary,
                                     strokeWidth = 2.dp
                                 )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text("Signing in...", style = MaterialTheme.typography.titleMedium)
                             } else {
-                                Text("Login to Store / Khata", style = MaterialTheme.typography.titleMedium)
+                                Text("Login with Mobile", style = MaterialTheme.typography.titleMedium)
+                            }
+                        }
+
+                        if (!isGoogleConnected) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                HorizontalDivider(modifier = Modifier.weight(1f))
+                                Text(
+                                    text = "  CLOUD KHATA SYNC  ",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                HorizontalDivider(modifier = Modifier.weight(1f))
+                            }
+                            Spacer(modifier = Modifier.height(10.dp))
+                            OutlinedButton(
+                                onClick = onGoogleSignIn,
+                                enabled = !isBusy,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .testTag("google_signin_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.VerifiedUser,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Sign in with Google")
                             }
                         }
                     }
